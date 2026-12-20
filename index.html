@@ -178,6 +178,39 @@ h1,h2,.hd{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.05;margin:0}
 </section>
 
 <style>
+#tx{background:#000;max-width:none;padding-left:0;padding-right:0}
+#tx .in{max-width:560px;margin:0 auto;padding:0 22px 40px;width:100%}
+.ua{color:var(--red);font:700 24px/1.1 "Chakra Petch",sans-serif;margin:6px 0 6px}
+.from{color:var(--mut);font-size:14px;margin:0 0 22px}
+#msg p{margin:0 0 14px;font-size:18px;line-height:1.5;color:#f2f6f5;min-height:1em}
+#msg p.big{font:700 30px/1.1 "Chakra Petch",sans-serif;color:var(--grn)}
+#msg p.sig{font:700 18px "Chakra Petch",sans-serif;color:var(--grn)}
+.cur::after{content:"▌";color:var(--grn);animation:bl .8s infinite}
+#endtx{margin-top:12px}
+.glitch{animation:gl .12s steps(2) 10}
+@keyframes gl{0%{transform:translate(3px,-2px);filter:hue-rotate(90deg) contrast(2)}50%{transform:translate(-4px,2px);filter:invert(1)}100%{transform:none;filter:none}}
+#off{justify-content:center;text-align:center;background:#000;max-width:none;touch-action:none}
+#off svg{margin:0 auto 22px}
+#off h2{font-size:30px;color:var(--red);margin-bottom:14px}
+#off p{color:var(--mut);margin:0 0 6px}
+</style>
+<section class="scr" id="tx">
+  <div class="in">
+    <p class="ua"><span class="dot r"></span>UNAUTHORISED ACCESS DETECTED</p>
+    <p class="from">Incoming transmission from Elf Commander Mischievous</p>
+    <div id="msg"></div>
+    <button class="btn red" id="endtx" hidden>END TRANSMISSION</button>
+  </div>
+</section>
+<section class="scr" id="off" data-lp>
+  <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="28" width="36" height="28" rx="5" fill="none" stroke="#ff4545" stroke-width="4"/><path d="M22 28v-8a10 10 0 0 1 20 0v8" fill="none" stroke="#ff4545" stroke-width="4"/><circle cx="32" cy="42" r="4" fill="#ff4545"/></svg>
+  <h2>ELFWATCH DISABLED</h2>
+  <p>By order of the North Pole.</p>
+  <p>All footage has been deleted.</p>
+  <p>Permanent Christmas Magic Protection Order in effect.</p>
+</section>
+
+<style>
 #pm{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;padding:20px}
 #pm.on{display:flex}
 .pmb{background:#11181b;border:1px solid var(--ln);border-radius:18px;padding:20px;width:100%;max-width:380px}
@@ -189,14 +222,14 @@ h1,h2,.hd{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.05;margin:0}
 .pmb .btn{margin-top:10px;font-size:15px;padding:15px}
 #pmmsg{color:var(--grn);font-size:14px;min-height:20px;margin-top:8px}
 </style>
-<div id="pm" role="dialog" aria-label="Parent controls">
+<div id="pm" role="dialog" aria-label="Magic controls">
   <div class="pmb" id="pinbox">
-    <h2>Parent controls</h2><p>Enter PIN</p>
+    <h2>Magic controls</h2><p>Enter magic code</p>
     <div class="pin" id="pind"></div>
     <div class="kp" id="kp"></div>
   </div>
   <div class="pmb" id="menu" hidden>
-    <h2>Parent controls</h2>
+    <h2>Magic controls</h2>
     <p id="pmstate"></p>
     <button class="btn" id="m-morning">Show morning report now</button>
     <button class="btn ghost" id="m-replay">Make both recordings playable again</button>
@@ -235,6 +268,7 @@ const tm=d=>{let h=d.getHours(),ap=h>=12?'pm':'am';h=h%12||12;return `${h}:${p2(
 const dt=d=>d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
 
 function route(){
+  if(S.locked) return show('off');
   if(S.act && (S.force || Date.now()>=revealAt())) return dash();
   if(S.act){ $('bt').textContent='Stealth mode active. Do not disturb.'; return show('black'); }
   const h=new Date().getHours();
@@ -289,14 +323,46 @@ $('playonce').onclick=()=>{
   v.onplaying=()=>{S.played[e.id]=1;save()};
   clearInterval(tick);tick=setInterval(upd,250);
   v.onpause=()=>{if(!v.ended)v.play().catch(()=>{})};
-  v.onended=()=>{clearInterval(tick);S.played[e.id]=1;save();lost(e)};
+  v.onended=()=>{clearInterval(tick);S.played[e.id]=1;if(e.magic)S.locked=1;save();lost(e,1)};
   v.onerror=()=>{clearInterval(tick);lost(e)};
 };
-function lost(e){
+function lost(e,ok){
   $('lh').textContent=e.magic?'SIGNAL LOST':'RECORDING ENDED';$('lp1').textContent=e.magic?'Magical interference detected.':'No magical activity detected.';$('lp2').textContent=e.magic?'Attempting to recover footage…':'Deleting footage…';$('rec1').hidden=false;$('gone').hidden=true;show('lost');
-  setTimeout(()=>{$('rec1').hidden=true;$('gmsg').textContent=e.gone;$('gone').hidden=false},3000);
+  setTimeout(()=>{if(e.magic&&ok)return transmit();$('rec1').hidden=true;$('gmsg').textContent=e.gone;$('gone').hidden=false},3000);
 }
 $('home2').onclick=dash;
+
+// Elf takeover message after the 11:59 pm clip, then the app is disabled for good
+const MSG=[
+ ['big','NICE TRY, LEO!'],
+ ['','I have to admit, that was VERY clever. Nobody has ever come that close to catching me before!'],
+ ['','Unfortunately for you, I know a thing or two about cameras. We have a whole subject in school on kids trying to catch us moving!'],
+ ['',"Consider this your official North Pole warning. If you're caught trying to secretly record me, Santa or any elves again, your house will be placed under a Permanent Christmas Magic Protection Order."],
+ ['','That means no cameras, no recordings and absolutely NO sneak peeks. Ever.'],
+ ['','Some Christmas secrets are meant to stay secrets.'],
+ ['','See you on Christmas Eve.'],
+ ['sig','Elf Commander Mischievous']
+];
+function transmit(){
+  const L=$('lost');L.classList.add('glitch');
+  setTimeout(async()=>{
+    L.classList.remove('glitch');
+    const box=$('msg');box.innerHTML='';$('endtx').hidden=true;show('tx');
+    const fast=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    await new Promise(r=>setTimeout(r,1200));
+    for(const [c,t] of MSG){
+      const p=document.createElement('p');if(c)p.className=c;box.appendChild(p);
+      if(fast){p.textContent=t;continue}
+      p.classList.add('cur');
+      for(let i=1;i<=t.length;i++){p.textContent=t.slice(0,i);if(i%6===0)p.scrollIntoView({block:'end',behavior:'smooth'});await new Promise(r=>setTimeout(r,t[i-1]===' '?22:34))}
+      p.classList.remove('cur');p.scrollIntoView({block:'end',behavior:'smooth'});
+      await new Promise(r=>setTimeout(r,650));
+    }
+    $('endtx').hidden=false;$('endtx').scrollIntoView({block:'end',behavior:'smooth'});
+  },1300);
+}
+$('endtx').onclick=()=>{L2();};
+function L2(){const o=$('off');o.classList.add('glitch');show('off');setTimeout(()=>o.classList.remove('glitch'),1300)}
 
 // Wake up from black screen when morning arrives
 const chk=()=>{if($('black').classList.contains('on'))route()};
@@ -333,8 +399,8 @@ function pmState(){
 function openPM(){pin='';$('pind').textContent='';$('pinbox').hidden=false;$('menu').hidden=true;$('pm').classList.add('on')}
 function closePM(){$('pm').classList.remove('on')}
 $('m-close').onclick=closePM;
-$('m-morning').onclick=()=>{if(!S.act)S.act=Date.now()-36e5;S.force=1;save();closePM();dash()};
-$('m-replay').onclick=()=>{S.played={};save();pmState();$('pmmsg').textContent='Both recordings can be played again.';if($('dash').classList.contains('on'))dash()};
+$('m-morning').onclick=()=>{S.locked=0;if(!S.act)S.act=Date.now()-36e5;S.force=1;save();closePM();dash()};
+$('m-replay').onclick=()=>{S.played={};S.locked=0;save();pmState();$('pmmsg').textContent='Both recordings can be played again.';if($('dash').classList.contains('on'))dash()};
 $('m-reset').onclick=()=>{S={played:{}};try{localStorage.removeItem(KEY)}catch(e){}closePM();show('home')};
 
 route();
