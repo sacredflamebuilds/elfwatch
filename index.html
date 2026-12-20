@@ -340,6 +340,9 @@ const MSG=[
  ['',"Consider this your official North Pole warning. If you're caught trying to secretly record me, Santa or any elves again, your house will be placed under a Permanent Christmas Magic Protection Order."],
  ['','That means no cameras, no recordings and absolutely NO sneak peeks. Ever.'],
  ['','Some Christmas secrets are meant to stay secrets.'],
+ ['',"But don't worry, Leo, I'm not cross. I'm having WAY too much fun conquering your house!"],
+ ['','And I know your mum is LOVING me and all my messes! 😉'],
+ ['','Now come and find me and see what I got up to while you were sleeping!'],
  ['sig','Elf Commander Mischievous']
 ];
 function transmit(){
@@ -353,7 +356,7 @@ function transmit(){
       const p=document.createElement('p');if(c)p.className=c;box.appendChild(p);
       if(fast){p.textContent=t;continue}
       p.classList.add('cur');
-      for(let i=1;i<=t.length;i++){p.textContent=t.slice(0,i);if(i%6===0)p.scrollIntoView({block:'end',behavior:'smooth'});await new Promise(r=>setTimeout(r,t[i-1]===' '?22:34))}
+      const ch=Array.from(t);for(let i=1;i<=ch.length;i++){p.textContent=ch.slice(0,i).join('');if(i%6===0)p.scrollIntoView({block:'end',behavior:'smooth'});await new Promise(r=>setTimeout(r,ch[i-1]===' '?22:34))}
       p.classList.remove('cur');p.scrollIntoView({block:'end',behavior:'smooth'});
       await new Promise(r=>setTimeout(r,650));
     }
