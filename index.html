@@ -131,8 +131,8 @@ h1,h2,.hd{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.05;margin:0}
 #confirm .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:20px}
 </style>
 <section class="scr" id="confirm">
-  <h2>⚠ MAGICAL FOOTAGE DETECTED</h2>
-  <p>This recording contains traces of Christmas magic.</p>
+  <h2 id="ch">⚠ MAGICAL FOOTAGE DETECTED</h2>
+  <p id="cp">This recording contains traces of Christmas magic.</p>
   <p>Once playback begins, the recording cannot be paused, replayed or recovered.</p>
   <p><b>Make sure everyone is ready to watch!</b></p>
   <div class="row"><button class="btn ghost" id="cancel">CANCEL</button><button class="btn red" id="playonce">PLAY ONCE</button></div>
@@ -165,9 +165,9 @@ h1,h2,.hd{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.05;margin:0}
 </style>
 <section class="scr" id="lost">
   <div id="rec1">
-    <h2>SIGNAL LOST</h2>
-    <p>Magical interference detected.</p>
-    <p>Attempting to recover footage…</p>
+    <h2 id="lh">SIGNAL LOST</h2>
+    <p id="lp1">Magical interference detected.</p>
+    <p id="lp2">Attempting to recover footage…</p>
     <div class="spin"></div>
   </div>
   <div id="gone" hidden>
@@ -224,9 +224,9 @@ function evs(){
   const n=S.act?nightOf(S.act):nightOf(Date.now()-864e5*(new Date().getHours()<12?0.5:0));
   const at=(h,m,s)=>{const d=new Date(n);d.setHours(h,m,s,0);return d};
   return [
-    {id:'a',t:at(21,30,14),act:'Unidentified movement',mag:'LOW',cls:'lo',vid:'v1',
+    {id:'a',t:at(21,30,14),act:'Unidentified movement',mag:'NONE',cls:'',vid:'v1',magic:0,
      gone:'Footage auto-deleted after viewing.'},
-    {id:'b',t:at(23,59,47),act:'Unidentified movement',mag:'HIGH',cls:'hi',vid:'v2',
+    {id:'b',t:at(23,59,47),act:'Unidentified movement',mag:'HIGH',cls:'hi',vid:'v2',magic:1,
      gone:'It appears your elf discovered the camera.'}
   ];
 }
@@ -272,7 +272,7 @@ function dash(){
   $('avail').textContent='Recordings available: '+left;
   show('dash');
 }
-$('events').onclick=e=>{const b=e.target.closest('[data-ev]');if(!b)return;cur=evs().find(x=>x.id===b.dataset.ev);show('confirm')};
+$('events').onclick=e=>{const b=e.target.closest('[data-ev]');if(!b)return;cur=evs().find(x=>x.id===b.dataset.ev);$('ch').textContent=cur.magic?'⚠ MAGICAL FOOTAGE DETECTED':'⚠ RECORDING READY';$('cp').hidden=!cur.magic;show('confirm')};
 $('cancel').onclick=dash;
 
 // Playback: no controls, no pause, once only
@@ -293,7 +293,7 @@ $('playonce').onclick=()=>{
   v.onerror=()=>{clearInterval(tick);lost(e)};
 };
 function lost(e){
-  $('rec1').hidden=false;$('gone').hidden=true;show('lost');
+  $('lh').textContent=e.magic?'SIGNAL LOST':'RECORDING ENDED';$('lp1').textContent=e.magic?'Magical interference detected.':'No magical activity detected.';$('lp2').textContent=e.magic?'Attempting to recover footage…':'Deleting footage…';$('rec1').hidden=false;$('gone').hidden=true;show('lost');
   setTimeout(()=>{$('rec1').hidden=true;$('gmsg').textContent=e.gone;$('gone').hidden=false},3000);
 }
 $('home2').onclick=dash;
